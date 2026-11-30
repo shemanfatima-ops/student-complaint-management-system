@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reports</title>
+</head>
+<body>
+
+    <h1>Student Complaint Management Reports</h1>
+
+    <h2>Complaint Summary</h2>
+
+    <p>Total Complaints: {{ total }}</p>
+    <p>Pending Complaints: {{ pending }}</p>
+    <p>Resolved Complaints: {{ resolved }}</p>
+    <p>Rejected Complaints: {{ rejected }}</p>
+
+    <h2>Student Feedback</h2>
+
+    {% if feedback %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Student</th>
+                <th>Complaint ID</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Date</th>
+            </tr>
+
+            {% for item in feedback %}
+            <tr>
+                <td>{{ item.student_name }}</td>
+                <td>{{ item.complaint_id }}</td>
+                <td>{{ item.rating }}/5</td>
+                <td>{{ item.comment }}</td>
+                <td>{{ item.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No feedback submitted yet.</p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('admin.dashboard') }}">Back to Admin Dashboard</a>
+
+</body>
+</html>

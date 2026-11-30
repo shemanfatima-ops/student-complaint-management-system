@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +27,7 @@
     </style>
 </head>
 <body>
+
     <h1>Admin Dashboard</h1>
     <p>Welcome, Admin!</p>
 
@@ -36,28 +36,45 @@
             <h3>Total Complaints</h3>
             <h2>{{ total }}</h2>
         </div>
+
         <div class="card">
             <h3>Pending</h3>
             <h2>{{ pending }}</h2>
         </div>
+
         <div class="card">
             <h3>In Progress</h3>
             <h2>{{ in_progress }}</h2>
         </div>
+
         <div class="card">
             <h3>Resolved</h3>
             <h2>{{ resolved }}</h2>
         </div>
+
         <div class="card">
             <h3>Rejected</h3>
             <h2>{{ rejected }}</h2>
         </div>
     </div>
 
-    <p><a href="{{ url_for('admin.manage_complaints') }}">
-        Manage Complaints
-    </a></p>
+    <p>
+        <a href="{{ url_for('admin.manage_complaints') }}">
+            Manage Complaints
+        </a>
+    </p>
 
-    <p><a href="{{ url_for('admin.admin_logout') }}">Logout</a></p>
+    <p>
+        <a href="{{ url_for('reports.admin_reports') }}">
+            View Reports
+        </a>
+    </p>
+
+    <p>
+        <a href="{{ url_for('admin.admin_logout') }}">
+            Logout
+        </a>
+    </p>
+
 </body>
 </html>

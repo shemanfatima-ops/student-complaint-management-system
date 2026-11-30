@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Feedback</title>
+</head>
+<body>
+
+    <h1>Submit Your Feedback</h1>
+
+    <p>Complaint ID: {{ complaint_id }}</p>
+
+    {% if existing_feedback %}
+        <p>You have already submitted feedback for this complaint.</p>
+    {% else %}
+        <form method="POST">
+
+            <label for="rating">Rating (1 to 5):</label>
+            <select name="rating" id="rating" required>
+                <option value="">Select Rating</option>
+                <option value="1">1 - Poor</option>
+                <option value="2">2 - Fair</option>
+                <option value="3">3 - Good</option>
+                <option value="4">4 - Very Good</option>
+                <option value="5">5 - Excellent</option>
+            </select>
+
+            <br><br>
+
+            <label for="comment">Your Comments:</label>
+            <textarea name="comment" id="comment" rows="5"
+                placeholder="Write your feedback here..."></textarea>
+
+            <br><br>
+
+            <button type="submit">Submit Feedback</button>
+
+        </form>
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('tracking.my_complaints') }}">
+        Back to My Complaints
+    </a>
+
+</body>
+</html>

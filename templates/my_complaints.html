@@ -22,7 +22,16 @@
     <td>{{ c.category }}</td>
     <td>{{ c.status }}</td>
     <td>{{ c.department }}</td>
-    <td><a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View</a></td>
+    <td>
+    <a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View</a>
+
+    {% if c.status == 'Resolved' %}
+        |
+        <a href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">
+            Give Feedback
+        </a>
+    {% endif %}
+</td>
   </tr>
   {% else %}
   <tr><td colspan="5">No complaints found.</td></tr>

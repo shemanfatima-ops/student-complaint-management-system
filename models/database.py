@@ -37,3 +37,5 @@ def init_db():
         conn.commit()
     finally:
         conn.close()
+    from models.feedback import init_feedback_table
+    init_feedback_table()

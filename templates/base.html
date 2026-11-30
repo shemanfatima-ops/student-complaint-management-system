@@ -11,9 +11,14 @@
         <h1>Student Complaint Management System</h1>
         <nav>
             <a href="{{ url_for('home') }}">Home</a>
-            {% if session.get('user_id') %}
-                <a href="{{ url_for('auth.profile') }}">Profile</a>
-                <a href="{{ url_for('auth.logout') }}">Logout</a>
+           {% if session.get('user_id') %}
+    <a href="{{ url_for('auth.profile') }}">Profile</a>
+
+    <a href="{{ url_for('complaints.submit_complaint') }}">Submit Complaint</a>
+
+    <a href="{{ url_for('tracking.my_complaints') }}">My Complaints</a>
+
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
             {% else %}
                 <a href="{{ url_for('auth.register') }}">Register</a>
                 <a href="{{ url_for('auth.login') }}">Login</a>

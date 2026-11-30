@@ -14,7 +14,7 @@ ADMIN_USERNAME = "admin"
 ADMIN_PASSWORD = "Admin@123"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COMPLAINT_DB = os.path.join(BASE_DIR, "database", "database.db")
+COMPLAINT_DB = os.path.join(BASE_DIR, "complaints.db")
 
 
 def get_db():
@@ -115,7 +115,7 @@ def manage_complaints():
     conn = get_db()
     try:
         complaints = conn.execute(
-            "SELECT * FROM complaints ORDER BY created_at DESC, id DESC"
+            "SELECT * FROM complaints ORDER BY created_at DESC"
         ).fetchall()
     finally:
         conn.close()

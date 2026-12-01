@@ -2,9 +2,9 @@ name: Dev Pipeline
 
 on:
   push:
-    branches: [development]
+    branches: [devolopment]
   pull_request:
-    branches: [development]
+    branches: [devolopment]
 
 jobs:
   build-and-test:

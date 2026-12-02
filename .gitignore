@@ -224,3 +224,10 @@ __pycache__/
 
 .vscode/
 .pytest_cache/
+
+# Local secrets, environments, and SQLite data
+.env
+*.db
+database/
+.venv/
+__pycache__/

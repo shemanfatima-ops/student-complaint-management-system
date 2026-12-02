@@ -1,20 +1,31 @@
 {% extends "base.html" %}
+{% block title %}Complaint {{ c.complaint_id }} | Student Support{% endblock %}
 {% block content %}
-<h1>Complaint {{ c.complaint_id }}</h1>
-
-<p><b>Category:</b> {{ c.category }}</p>
-<p><b>Description:</b> {{ c.description }}</p>
-<p><b>Current Status:</b> {{ c.status }}</p>
-<p><b>Department:</b> {{ c.department }}</p>
-<p><b>Admin Response:</b> {{ c.admin_response or 'No response yet' }}</p>
-
-<h2>Status Timeline</h2>
-<ul>
-  <li>{{ c.created_at }}: <b>Pending</b> - Complaint submitted</li>
-  {% for h in history %}
-  <li>{{ h.changed_at }}: <b>{{ h.status }}</b> - {{ h.note }}</li>
-  {% endfor %}
-</ul>
-
-<a href="{{ url_for('tracking.my_complaints') }}">Back</a>
+<section class="page-heading">
+    <a class="back-link" href="{{ url_for('tracking.my_complaints') }}">← Back to my complaints</a>
+    <span class="eyebrow">COMPLAINT DETAILS</span>
+    <h1 class="mono">{{ c.complaint_id }}</h1>
+</section>
+<div class="details-grid">
+    <section class="card detail-card">
+        <div class="detail-title"><div><span class="eyebrow">YOUR SUBMISSION</span><h2>{{ c.category }}</h2></div><span class="status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></div>
+        <dl class="detail-list">
+            <div><dt>Submitted</dt><dd>{{ c.created_at or "Not available" }}</dd></div>
+            <div><dt>Assigned department</dt><dd>{{ c.department }}</dd></div>
+            <div><dt>Description</dt><dd class="preserve-lines">{{ c.description }}</dd></div>
+            <div><dt>Administrator response</dt><dd class="preserve-lines">{{ c.admin_response or "No response yet." }}</dd></div>
+        </dl>
+    </section>
+    <section class="card detail-card">
+        <span class="eyebrow">STATUS HISTORY</span>
+        <h2>Progress updates</h2>
+        <ol class="timeline">
+            {% for h in history %}
+            <li><span class="timeline-dot"></span><div><span class="status-badge status-{{ h.status|lower|replace(' ', '-') }}">{{ h.status }}</span><time>{{ h.changed_at }}</time><p>{{ h.note or "Status updated" }}</p></div></li>
+            {% else %}
+            <li><span class="timeline-dot"></span><div><span class="status-badge status-pending">Pending</span><p>Complaint submitted</p></div></li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
 {% endblock %}

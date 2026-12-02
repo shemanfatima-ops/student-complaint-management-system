@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Student Support | Complaint Management System{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">A BETTER CAMPUS BEGINS WITH A CONVERSATION</span>
+        <h1>We’re here to help make things right.</h1>
+        <p>Share a concern with your institution and follow every update in one secure, easy-to-use place.</p>
+        <div class="hero-actions">
+            {% if session.get('user_id') %}
+                <a class="button button-primary" href="{{ url_for('complaints.submit_complaint') }}">Submit a complaint</a>
+                <a class="button button-secondary" href="{{ url_for('tracking.my_complaints') }}">Track my complaints</a>
+            {% elif session.get('is_admin') %}
+                <a class="button button-primary" href="{{ url_for('admin.dashboard') }}">Open admin dashboard</a>
+            {% else %}
+                <a class="button button-primary" href="{{ url_for('auth.register') }}">Create a student account</a>
+                <a class="button button-secondary" href="{{ url_for('auth.login') }}">Student sign in</a>
+            {% endif %}
+        </div>
+        <div class="trust-note"><span class="trust-dot"></span> A clear path from submission to resolution</div>
+    </div>
+    <div class="hero-panel" aria-label="How the support process works">
+        <div class="panel-topline"><span class="panel-icon">✓</span><span>YOUR SUPPORT JOURNEY</span></div>
+        <div class="journey-step"><span class="step-number">01</span><div><strong>Tell us what’s happening</strong><p>Share the details that will help us understand.</p></div></div>
+        <div class="journey-step"><span class="step-number">02</span><div><strong>We send it to the right team</strong><p>Your concern is reviewed and assigned.</p></div></div>
+        <div class="journey-step"><span class="step-number">03</span><div><strong>Follow your progress</strong><p>Check updates and read the team's response.</p></div></div>
+        <div class="panel-footer">Thoughtful support, every step of the way.</div>
+    </div>
+</section>
+<section class="feature-grid" aria-label="Portal benefits">
+    <article class="feature-card"><span class="feature-icon">01</span><h2>A space to be heard</h2><p>Share academic, facilities, fees, IT, and other campus concerns.</p></article>
+    <article class="feature-card"><span class="feature-icon">02</span><h2>Know where things stand</h2><p>See your complaint status and the latest updates from the team.</p></article>
+    <article class="feature-card"><span class="feature-icon">03</span><h2>One place to follow up</h2><p>Keep your submissions and responses together in your account.</p></article>
+</section>
+{% endblock %}

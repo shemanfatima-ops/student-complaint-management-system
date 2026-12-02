@@ -1,61 +1,25 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Login</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .login-box {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            width: 320px;
-            box-shadow: 0 4px 18px #00000012;
-        }
-        input, button {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin-top: 12px;
-        }
-        button {
-            background: #1d4ed8;
-            color: white;
-            border: 0;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .error { color: #b91c1c; }
-    </style>
-</head>
-<body>
-    <div class="login-box">
-        <h2>Admin Login</h2>
-        <p>Enter admin credentials</p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <p class="error">{{ message }}</p>
-            {% endfor %}
-        {% endwith %}
-
-        <form method="POST">
-            <input type="text" name="username"
-                   placeholder="Admin username" required>
-            <input type="password" name="password"
-                   placeholder="Admin password" required>
-            <button type="submit">Login</button>
+{% extends "base.html" %}
+{% block title %}Administrator login | Student Support{% endblock %}
+{% block content %}
+<section class="auth-layout auth-layout-centered">
+    <div class="auth-intro">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Support starts with listening.</h1>
+        <p>Sign in to review student concerns, assign departments, and keep each response moving.</p>
+    </div>
+    <div class="card form-card">
+        <div class="card-heading">
+            <span class="eyebrow">STAFF ACCESS</span>
+            <h2>Administrator sign in</h2>
+            <p>Enter your administrator credentials to continue.</p>
+        </div>
+        <form method="post">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" maxlength="80" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+            <button class="button button-primary button-block" type="submit">Sign in</button>
         </form>
     </div>
-</body>
-</html>
+</section>
+{% endblock %}

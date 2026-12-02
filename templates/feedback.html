@@ -1,49 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submit Feedback</title>
-</head>
-<body>
-
-    <h1>Submit Your Feedback</h1>
-
-    <p>Complaint ID: {{ complaint_id }}</p>
-
+{% extends "base.html" %}
+{% block title %}Share feedback | Student Support{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">HELP US IMPROVE</span>
+    <h1>Share your feedback</h1>
+    <p>Your feedback helps us make student support better for everyone.</p>
+</section>
+<section class="card form-card">
+    <div class="card-heading"><span class="eyebrow">COMPLAINT {{ complaint_id }}</span><h2>How was your experience?</h2></div>
     {% if existing_feedback %}
-        <p>You have already submitted feedback for this complaint.</p>
+        <div class="alert alert-success">You have already submitted feedback for this complaint.</div>
     {% else %}
-        <form method="POST">
-
-            <label for="rating">Rating (1 to 5):</label>
+        <form method="post">
+            <label for="rating">Your rating</label>
             <select name="rating" id="rating" required>
-                <option value="">Select Rating</option>
-                <option value="1">1 - Poor</option>
-                <option value="2">2 - Fair</option>
-                <option value="3">3 - Good</option>
-                <option value="4">4 - Very Good</option>
-                <option value="5">5 - Excellent</option>
+                <option value="">Choose a rating</option>
+                <option value="1">1 - Poor</option><option value="2">2 - Fair</option><option value="3">3 - Good</option><option value="4">4 - Very good</option><option value="5">5 - Excellent</option>
             </select>
-
-            <br><br>
-
-            <label for="comment">Your Comments:</label>
-            <textarea name="comment" id="comment" rows="5"
-                placeholder="Write your feedback here..."></textarea>
-
-            <br><br>
-
-            <button type="submit">Submit Feedback</button>
-
+            <label for="comment">Comments (optional)</label>
+            <textarea name="comment" id="comment" rows="5" maxlength="2000" placeholder="Tell us what went well or what we could improve."></textarea>
+            <button class="button button-primary button-block" type="submit">Submit feedback</button>
         </form>
     {% endif %}
-
-    <br>
-
-    <a href="{{ url_for('tracking.my_complaints') }}">
-        Back to My Complaints
-    </a>
-
-</body>
-</html>
+    <p class="form-footnote"><a href="{{ url_for('tracking.my_complaints') }}">← Back to my complaints</a></p>
+</section>
+{% endblock %}

@@ -24,6 +24,17 @@ def test_complaint_with_empty_fields_is_rejected(authenticated_client):
     assert b"All fields are required!" in response.data
 
 
+def test_complaint_with_unknown_category_is_rejected(authenticated_client):
+    response = authenticated_client.post(
+        "/submit-complaint",
+        data={"category": "Something else", "description": "A valid description"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 400
+    assert b"Choose a valid category." in response.data
+
+
 def test_submitted_complaint_is_saved_with_logged_in_student(authenticated_client, app):
     response = authenticated_client.post(
         "/submit-complaint",

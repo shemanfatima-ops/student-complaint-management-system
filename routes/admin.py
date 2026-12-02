@@ -1,53 +1,15 @@
 
-import os
-import sqlite3
 from functools import wraps
+from hmac import compare_digest
 from flask import (
-    Blueprint, render_template, request,
-    redirect, url_for, session, flash, abort
+    Blueprint, current_app, render_template, request, redirect, url_for,
+    session, flash, abort
 )
+from models.database import get_db_connection
 
 admin_bp = Blueprint("admin", __name__)
-
-# Demo credentials — deployment se pehle change karna.
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "Admin@123"
-
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COMPLAINT_DB = os.path.join(BASE_DIR, "complaints.db")
-
-
-def get_db():
-    os.makedirs(os.path.dirname(COMPLAINT_DB), exist_ok=True)
-    conn = sqlite3.connect(COMPLAINT_DB)
-    conn.row_factory = sqlite3.Row
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS complaints (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            complaint_id TEXT UNIQUE NOT NULL,
-            user_id INTEGER NOT NULL,
-            category TEXT NOT NULL,
-            description TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'Pending',
-            department TEXT DEFAULT 'Unassigned',
-            created_at TEXT,
-            admin_response TEXT DEFAULT ''
-        )
-    """)
-
-    columns = [
-        row["name"]
-        for row in conn.execute("PRAGMA table_info(complaints)")
-    ]
-
-    if "admin_response" not in columns:
-        conn.execute(
-            "ALTER TABLE complaints ADD COLUMN admin_response TEXT DEFAULT ''"
-        )
-
-    conn.commit()
-    return conn
+STATUSES = {"Pending", "In Progress", "Resolved", "Rejected"}
+DEPARTMENTS = {"IT", "Administration", "Examination", "Accounts", "Unassigned"}
 
 
 def admin_required(view):
@@ -65,12 +27,22 @@ def admin_login():
         username = request.form.get("username", "")
         password = request.form.get("password", "")
 
-        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+        expected_username = current_app.config["ADMIN_USERNAME"]
+        expected_password = current_app.config["ADMIN_PASSWORD"]
+        valid_lengths = len(username) <= 80 and len(password) <= 256
+        valid_credentials = (
+            expected_password is not None
+            and valid_lengths
+            and compare_digest(username, expected_username)
+            and compare_digest(password, expected_password)
+        )
+        if valid_credentials:
             session.clear()
             session["is_admin"] = True
+            flash("Admin login successful.", "success")
             return redirect(url_for("admin.dashboard"))
 
-        flash("Username ya password ghalat hai.", "error")
+        flash("Invalid admin username or password.", "error")
 
     return render_template("admin_login.html")
 
@@ -84,7 +56,7 @@ def admin_logout():
 @admin_bp.route("/admin")
 @admin_required
 def dashboard():
-    conn = get_db()
+    conn = get_db_connection()
     try:
         counts = {}
         for status in ["Pending", "In Progress", "Resolved", "Rejected"]:
@@ -112,10 +84,16 @@ def dashboard():
 @admin_bp.route("/admin/complaints")
 @admin_required
 def manage_complaints():
-    conn = get_db()
+    conn = get_db_connection()
     try:
         complaints = conn.execute(
-            "SELECT * FROM complaints ORDER BY created_at DESC"
+            """
+            SELECT complaints.*, users.name AS student_name,
+                   users.email AS student_email
+            FROM complaints
+            LEFT JOIN users ON users.id = complaints.user_id
+            ORDER BY complaints.created_at DESC
+            """
         ).fetchall()
     finally:
         conn.close()
@@ -129,10 +107,16 @@ def manage_complaints():
 @admin_bp.route("/admin/complaints/<complaint_id>", methods=["GET", "POST"])
 @admin_required
 def complaint_details(complaint_id):
-    conn = get_db()
+    conn = get_db_connection()
     try:
         complaint = conn.execute(
-            "SELECT * FROM complaints WHERE complaint_id = ?",
+            """
+            SELECT complaints.*, users.name AS student_name,
+                   users.email AS student_email
+            FROM complaints
+            LEFT JOIN users ON users.id = complaints.user_id
+            WHERE complaints.complaint_id = ?
+            """,
             (complaint_id,)
         ).fetchone()
 
@@ -144,20 +128,33 @@ def complaint_details(complaint_id):
             department = request.form.get("department", "").strip()
             response = request.form.get("admin_response", "").strip()
 
-            if status not in [
-                "Pending", "In Progress", "Resolved", "Rejected"
-            ]:
+            if status not in STATUSES:
                 flash("Invalid status.", "error")
-            elif not department:
-                flash("Department select karo.", "error")
+            elif department not in DEPARTMENTS:
+                flash("Choose a valid department.", "error")
+            elif len(response) > 2000:
+                flash("Admin response must be 2,000 characters or fewer.", "error")
             else:
+                status_changed = status != complaint["status"]
                 conn.execute("""
                     UPDATE complaints
                     SET status = ?, department = ?, admin_response = ?
                     WHERE complaint_id = ?
                 """, (status, department, response, complaint_id))
+                if status_changed:
+                    conn.execute(
+                        """
+                        INSERT INTO status_history (complaint_id, status, note)
+                        VALUES (?, ?, ?)
+                        """,
+                        (
+                            complaint_id,
+                            status,
+                            response or "Status updated by an administrator",
+                        ),
+                    )
                 conn.commit()
-                flash("Complaint update ho gayi.", "success")
+                flash("Complaint updated successfully.", "success")
                 return redirect(url_for(
                     "admin.complaint_details",
                     complaint_id=complaint_id

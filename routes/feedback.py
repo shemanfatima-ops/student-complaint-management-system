@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 
+from models.database import get_db_connection
 from models.feedback import create_feedback, get_feedback_by_complaint
 
 feedback_bp = Blueprint("feedback", __name__)
@@ -13,6 +14,25 @@ def submit_feedback(complaint_id):
 
     user_id = session["user_id"]
 
+    conn = get_db_connection()
+    try:
+        complaint = conn.execute(
+            "SELECT user_id, status FROM complaints WHERE complaint_id = ?",
+            (complaint_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if complaint is None:
+        flash("Complaint not found.", "error")
+        return redirect(url_for("tracking.my_complaints"))
+    if complaint["user_id"] != user_id:
+        flash("You can only leave feedback for your own complaints.", "error")
+        return redirect(url_for("tracking.my_complaints"))
+    if complaint["status"].lower() != "resolved":
+        flash("Feedback is available after a complaint is resolved.", "error")
+        return redirect(url_for("tracking.my_complaints"))
+
     existing_feedback = get_feedback_by_complaint(complaint_id)
 
     if request.method == "POST":
@@ -24,6 +44,13 @@ def submit_feedback(complaint_id):
 
         rating = request.form.get("rating")
         comment = request.form.get("comment", "").strip()
+        if len(comment) > 2000:
+            flash("Feedback must be 2,000 characters or fewer.", "error")
+            return render_template(
+                "feedback.html",
+                complaint_id=complaint_id,
+                existing_feedback=existing_feedback,
+            ), 400
 
         success, message = create_feedback(
             complaint_id, user_id, rating, comment

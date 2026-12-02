@@ -1,80 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 30px;
-        }
-        h1 { color: #1e3a8a; }
-        .cards {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            min-width: 130px;
-            box-shadow: 0 2px 8px #00000012;
-        }
-        a { color: #1d4ed8; }
-    </style>
-</head>
-<body>
-
-    <h1>Admin Dashboard</h1>
-    <p>Welcome, Admin!</p>
-
-    <div class="cards">
-        <div class="card">
-            <h3>Total Complaints</h3>
-            <h2>{{ total }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Pending</h3>
-            <h2>{{ pending }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>In Progress</h3>
-            <h2>{{ in_progress }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Resolved</h3>
-            <h2>{{ resolved }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Rejected</h3>
-            <h2>{{ rejected }}</h2>
-        </div>
-    </div>
-
-    <p>
-        <a href="{{ url_for('admin.manage_complaints') }}">
-            Manage Complaints
-        </a>
-    </p>
-
-    <p>
-        <a href="{{ url_for('reports.admin_reports') }}">
-            View Reports
-        </a>
-    </p>
-
-    <p>
-        <a href="{{ url_for('admin.admin_logout') }}">
-            Logout
-        </a>
-    </p>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Admin dashboard | Student Support{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-row">
+    <div><span class="eyebrow">ADMINISTRATION</span><h1>Complaint dashboard</h1><p>Review incoming concerns and keep responses moving.</p></div>
+    <a class="button button-primary" href="{{ url_for('admin.manage_complaints') }}">Manage complaints</a>
+</section>
+<section class="stats-grid">
+    <article class="stat-card stat-total"><span>Total complaints</span><strong>{{ total }}</strong><small>All submissions</small></article>
+    <article class="stat-card"><span>Pending</span><strong>{{ pending }}</strong><small>Awaiting review</small></article>
+    <article class="stat-card"><span>In progress</span><strong>{{ in_progress }}</strong><small>Being addressed</small></article>
+    <article class="stat-card"><span>Resolved</span><strong>{{ resolved }}</strong><small>Successfully closed</small></article>
+    <article class="stat-card"><span>Rejected</span><strong>{{ rejected }}</strong><small>Not approved</small></article>
+</section>
+<section class="card admin-shortcuts">
+    <div><span class="eyebrow">QUICK LINKS</span><h2>Keep student concerns moving</h2></div>
+    <div class="hero-actions"><a class="button button-secondary" href="{{ url_for('admin.manage_complaints') }}">Review complaints</a><a class="button button-secondary" href="{{ url_for('reports.admin_reports') }}">View reports and feedback</a></div>
+</section>
+{% endblock %}

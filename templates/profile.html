@@ -1,9 +1,13 @@
 {% extends "base.html" %}
-
-{% block title %}Student Profile{% endblock %}
-
+{% block title %}My profile | Student Support{% endblock %}
 {% block content %}
-    <h2>Welcome, {{ name }}!</h2>
-
-    <p>You are successfully logged in.</p>
+<section class="page-heading">
+    <span class="eyebrow">YOUR ACCOUNT</span>
+    <h1>Welcome, {{ name }}!</h1>
+    <p>You are successfully logged in. Your student support is all in one place.</p>
+</section>
+<div class="dashboard-links">
+    <a class="feature-card feature-link" href="{{ url_for('complaints.submit_complaint') }}"><span class="feature-icon">+</span><h2>Submit a complaint</h2><p>Tell us about a concern that needs attention.</p><span class="text-link">Get started →</span></a>
+    <a class="feature-card feature-link" href="{{ url_for('tracking.my_complaints') }}"><span class="feature-icon">↗</span><h2>Track your complaints</h2><p>Review status updates and administrator responses.</p><span class="text-link">View complaints →</span></a>
+</div>
 {% endblock %}

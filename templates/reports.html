@@ -1,49 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Reports</title>
-</head>
-<body>
-
-    <h1>Student Complaint Management Reports</h1>
-
-    <h2>Complaint Summary</h2>
-
-    <p>Total Complaints: {{ total }}</p>
-    <p>Pending Complaints: {{ pending }}</p>
-    <p>Resolved Complaints: {{ resolved }}</p>
-    <p>Rejected Complaints: {{ rejected }}</p>
-
-    <h2>Student Feedback</h2>
-
-    {% if feedback %}
-        <table border="1" cellpadding="8">
-            <tr>
-                <th>Student</th>
-                <th>Complaint ID</th>
-                <th>Rating</th>
-                <th>Comment</th>
-                <th>Date</th>
-            </tr>
-
-            {% for item in feedback %}
-            <tr>
-                <td>{{ item.student_name }}</td>
-                <td>{{ item.complaint_id }}</td>
-                <td>{{ item.rating }}/5</td>
-                <td>{{ item.comment }}</td>
-                <td>{{ item.created_at }}</td>
-            </tr>
-            {% endfor %}
+{% extends "base.html" %}
+{% block title %}Reports | Student Support{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Reports &amp; feedback</h1>
+    <p>A quick overview of complaint outcomes and student feedback.</p>
+</section>
+<section class="stats-grid">
+    <article class="stat-card stat-total"><span>Total complaints</span><strong>{{ total }}</strong></article>
+    <article class="stat-card"><span>Pending</span><strong>{{ pending }}</strong></article>
+    <article class="stat-card"><span>In progress</span><strong>{{ in_progress }}</strong></article>
+    <article class="stat-card"><span>Resolved</span><strong>{{ resolved }}</strong></article>
+    <article class="stat-card"><span>Rejected</span><strong>{{ rejected }}</strong></article>
+</section>
+<section class="card table-card">
+    <div class="section-title"><div><span class="eyebrow">STUDENT VOICES</span><h2>Feedback received</h2></div></div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Student</th><th>Complaint ID</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for item in feedback %}
+                <tr><td>{{ item.student_name }}</td><td class="mono">{{ item.complaint_id }}</td><td>{{ item.rating }}/5</td><td>{{ item.comment or "—" }}</td><td>{{ item.created_at }}</td></tr>
+                {% else %}
+                <tr><td class="empty-state" colspan="5">No feedback has been submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
         </table>
-    {% else %}
-        <p>No feedback submitted yet.</p>
-    {% endif %}
-
-    <br>
-    <a href="{{ url_for('admin.dashboard') }}">Back to Admin Dashboard</a>
-
-</body>
-</html>
+    </div>
+</section>
+{% endblock %}

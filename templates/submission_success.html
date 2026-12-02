@@ -1,16 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Complaint Success</title>
-</head>
-<body>
-    <div style="max-width: 500px; margin: 50px auto; font-family: Arial, sans-serif; text-align: center;">
-        <h2 style="color: green;">Complaint Submitted Successfully!</h2>
-        <p>Your Unique Complaint ID is: <strong>{{ complaint_id }}</strong></p>
-        <p>Status: Pending</p>
-        <br>
-        <a href="/submit-complaint">Submit Another Complaint</a>
+{% extends "base.html" %}
+{% block title %}Complaint received | Student Support{% endblock %}
+{% block content %}
+<section class="success-panel card">
+    <span class="success-mark" aria-hidden="true">✓</span>
+    <span class="eyebrow">THANK YOU FOR REACHING OUT</span>
+    <h1>Your complaint has been received.</h1>
+    <p>Your Unique Complaint ID is: <strong>{{ complaint_id }}</strong></p>
+    <span class="status-badge status-pending">Pending</span>
+    <p class="muted-copy">Keep this ID for your records. You can follow updates from your complaints page.</p>
+    <div class="hero-actions centered-actions">
+        <a class="button button-primary" href="{{ url_for('tracking.my_complaints') }}">Track my complaints</a>
+        <a class="button button-secondary" href="{{ url_for('complaints.submit_complaint') }}">Submit another</a>
     </div>
-</body>
-</html>
+</section>
+{% endblock %}

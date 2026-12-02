@@ -23,6 +23,10 @@ def admin_reports():
             "SELECT COUNT(*) FROM complaints WHERE status = 'Pending'"
         ).fetchone()[0]
 
+        in_progress = conn.execute(
+            "SELECT COUNT(*) FROM complaints WHERE status = 'In Progress'"
+        ).fetchone()[0]
+
         resolved = conn.execute(
             "SELECT COUNT(*) FROM complaints WHERE status = 'Resolved'"
         ).fetchone()[0]
@@ -40,6 +44,7 @@ def admin_reports():
         "reports.html",
         total=total,
         pending=pending,
+        in_progress=in_progress,
         resolved=resolved,
         rejected=rejected,
         feedback=feedback

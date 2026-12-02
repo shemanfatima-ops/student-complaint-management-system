@@ -1,31 +1,10 @@
-import os
-import sqlite3
 from flask import (
     Blueprint, render_template, session,
     request, abort, redirect, url_for
 )
+from models.database import get_db_connection
 
 tracking_bp = Blueprint("tracking", __name__)
-
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "complaints.db")
-
-
-def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS status_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            complaint_id TEXT NOT NULL,
-            status TEXT NOT NULL,
-            note TEXT,
-            changed_at TEXT DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-
-    return conn
 
 
 @tracking_bp.route("/my-complaints")
@@ -38,7 +17,7 @@ def my_complaints():
 
     q = request.args.get("q", "").strip()
 
-    conn = get_db()
+    conn = get_db_connection()
 
     try:
         if q:
@@ -79,7 +58,7 @@ def complaint_details(complaint_id):
     if not uid:
         return redirect(url_for("auth.login"))
 
-    conn = get_db()
+    conn = get_db_connection()
 
     try:
         c = conn.execute(

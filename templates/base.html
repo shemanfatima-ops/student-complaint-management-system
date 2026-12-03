@@ -20,6 +20,7 @@
                     <a href="{{ url_for('auth.profile') }}">My profile</a>
                     <a href="{{ url_for('complaints.submit_complaint') }}">New complaint</a>
                     <a href="{{ url_for('tracking.my_complaints') }}">My complaints</a>
+                    <a href="{{ url_for('reports.admin_reports') }}">My report</a>
                     <a class="nav-action" href="{{ url_for('auth.logout') }}">Log out</a>
                 {% elif session.get('is_admin') %}
                     <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>

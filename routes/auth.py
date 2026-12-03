@@ -1,6 +1,14 @@
 import re
 import sqlite3
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import generate_password_hash, check_password_hash
 from models.database import get_db_connection
 
@@ -20,19 +28,24 @@ def register():
         if len(name) > 100:
             flash("Name must be 100 characters or fewer.", "error")
             return redirect(url_for("auth.register"))
-        if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        valid_email = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
+        if len(email) > 254 or not valid_email:
             flash("Enter a valid email address.", "error")
             return redirect(url_for("auth.register"))
         if len(password) < 8 or len(password) > 128:
-            flash("Password must be between 8 and 128 characters.", "error")
+            flash(
+                "Password must be between 8 and 128 characters.",
+                "error",
+            )
             return redirect(url_for("auth.register"))
 
         conn = get_db_connection()
 
         try:
             conn.execute(
-                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-                (name, email, generate_password_hash(password))
+                "INSERT INTO users (name, email, password_hash) "
+                "VALUES (?, ?, ?)",
+                (name, email, generate_password_hash(password)),
             )
             conn.commit()
             flash("Registration successful. Please log in.", "success")
@@ -83,7 +96,7 @@ def profile():
 
     return render_template(
         "profile.html",
-        name=session["user_name"]
+        name=session["user_name"],
     )
 
 

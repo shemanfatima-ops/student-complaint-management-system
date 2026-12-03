@@ -11,10 +11,13 @@ def init_feedback_table():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 complaint_id TEXT NOT NULL UNIQUE,
                 user_id INTEGER NOT NULL,
-                rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+                rating INTEGER NOT NULL CHECK (
+                    rating >= 1 AND rating <= 5
+                ),
                 comment TEXT,
                 created_at TEXT NOT NULL,
-                FOREIGN KEY (complaint_id) REFERENCES complaints (complaint_id),
+                FOREIGN KEY (complaint_id)
+                    REFERENCES complaints (complaint_id),
                 FOREIGN KEY (user_id) REFERENCES users (id)
             )
             """
@@ -35,6 +38,7 @@ def create_feedback(complaint_id, user_id, rating, comment=""):
 
     conn = get_db_connection()
     try:
+        conn.execute("BEGIN IMMEDIATE")
         complaint = conn.execute(
             """
             SELECT user_id, status
@@ -50,7 +54,7 @@ def create_feedback(complaint_id, user_id, rating, comment=""):
         if complaint["user_id"] != user_id:
             return False, "Unauthorized access."
 
-        if complaint["status"].lower() != "resolved":
+        if complaint["status"] != "Resolved":
             return False, "Feedback is only allowed for resolved complaints."
 
         existing = conn.execute(
@@ -69,7 +73,13 @@ def create_feedback(complaint_id, user_id, rating, comment=""):
             (complaint_id, user_id, rating, comment, created_at)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (complaint_id, user_id, rating, (comment or "").strip(), created_at)
+            (
+                complaint_id,
+                user_id,
+                rating,
+                (comment or "").strip(),
+                created_at,
+            )
         )
 
         conn.commit()
@@ -105,4 +115,3 @@ def get_all_feedback():
         ).fetchall()
     finally:
         conn.close()
-       

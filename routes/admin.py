@@ -133,7 +133,10 @@ def complaint_details(complaint_id):
             elif department not in DEPARTMENTS:
                 flash("Choose a valid department.", "error")
             elif len(response) > 2000:
-                flash("Admin response must be 2,000 characters or fewer.", "error")
+                flash(
+                    "Admin response must be 2,000 characters or fewer.",
+                    "error",
+                )
             else:
                 status_changed = status != complaint["status"]
                 conn.execute("""

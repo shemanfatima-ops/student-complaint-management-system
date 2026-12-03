@@ -14,14 +14,18 @@ Run all tests from the project folder:
 pytest -v
 ```
 
-Latest run: **25 tests collected, 25 passed, 0 failed** (12.19 seconds).
+Latest run: **32 tests collected, 32 passed, 0 failed** (14.28 seconds).
 
 | Test file | Tests passed |
 |---|---:|
 | `test_admin.py` | 3 |
 | `test_auth.py` | 8 |
-| `test_complaints.py` | 5 |
+| `test_complaints.py` | 11 |
 | `test_database.py` | 5 |
-| `test_integration.py` | 1 |
+| `test_integration.py` | 2 |
 | `test_user.py` | 3 |
-| **Total** | **25** |
+| **Total** | **32** |
+
+The full-flow integration test covers registration, login, complaint
+submission, admin resolution and response, student details and feedback,
+duplicate feedback rejection, admin and student report counts, and logout.

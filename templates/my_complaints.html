@@ -23,7 +23,16 @@
                     <td><span class="status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
                     <td>{{ c.department }}</td>
                     <td>{{ c.created_at[:10] if c.created_at else "—" }}</td>
-                    <td class="table-action"><a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View details</a>{% if c.status == 'Resolved' %}<a href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">Give feedback</a>{% endif %}</td>
+                    <td class="table-action">
+                        <a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View details</a>
+                        {% if c.status == 'Resolved' %}
+                            {% if c.feedback_rating is not none %}
+                                <span class="status-badge status-resolved">Feedback submitted · {{ c.feedback_rating }}/5</span>
+                            {% else %}
+                                <a href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">Give feedback</a>
+                            {% endif %}
+                        {% endif %}
+                    </td>
                 </tr>
                 {% else %}
                 <tr><td class="empty-state" colspan="6">{% if q %}No complaints match that ID.{% else %}You haven’t submitted any complaints yet.{% endif %}<a href="{{ url_for('complaints.submit_complaint') }}">Submit your first complaint</a></td></tr>

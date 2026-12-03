@@ -32,7 +32,11 @@ def test_invalid_registration_rejects_empty_fields(client):
 def test_registration_rejects_invalid_email_and_short_password(client):
     invalid_email = client.post(
         "/register",
-        data={"name": "Student", "email": "not-an-email", "password": "long-enough"},
+        data={
+            "name": "Student",
+            "email": "not-an-email",
+            "password": "long-enough",
+        },
         follow_redirects=True,
     )
     assert invalid_email.status_code == 200
@@ -40,11 +44,18 @@ def test_registration_rejects_invalid_email_and_short_password(client):
 
     short_password = client.post(
         "/register",
-        data={"name": "Student", "email": "student@example.test", "password": "short"},
+        data={
+            "name": "Student",
+            "email": "student@example.test",
+            "password": "short",
+        },
         follow_redirects=True,
     )
     assert short_password.status_code == 200
-    assert b"Password must be between 8 and 128 characters." in short_password.data
+    assert (
+        b"Password must be between 8 and 128 characters."
+        in short_password.data
+    )
 
 
 def test_duplicate_email_is_rejected(client, student_account):

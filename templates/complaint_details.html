@@ -15,6 +15,13 @@
             <div><dt>Description</dt><dd class="preserve-lines">{{ c.description }}</dd></div>
             <div><dt>Administrator response</dt><dd class="preserve-lines">{{ c.admin_response or "No response yet." }}</dd></div>
         </dl>
+        {% if c.status == "Resolved" %}
+            {% if feedback %}
+                <p><span class="status-badge status-resolved">Feedback submitted · {{ feedback.rating }}/5</span></p>
+            {% else %}
+                <a class="button button-primary" href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">Give feedback</a>
+            {% endif %}
+        {% endif %}
     </section>
     <section class="card detail-card">
         <span class="eyebrow">STATUS HISTORY</span>

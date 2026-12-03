@@ -9,7 +9,9 @@ def test_database_connection_uses_temporary_database(app):
     with app.app_context():
         conn = get_db_connection()
         try:
-            database_path = conn.execute("PRAGMA database_list").fetchone()["file"]
+            database_path = conn.execute(
+                "PRAGMA database_list"
+            ).fetchone()["file"]
         finally:
             conn.close()
 
@@ -39,7 +41,8 @@ def test_init_db_can_be_called_more_than_once(app):
         conn = get_db_connection()
         try:
             user_table = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'"
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'users'"
             ).fetchone()
         finally:
             conn.close()
@@ -52,8 +55,13 @@ def test_database_insert_and_retrieve_user(app):
         conn = get_db_connection()
         try:
             conn.execute(
-                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-                ("Database Test Student", "database@example.test", "hashed-password"),
+                "INSERT INTO users (name, email, password_hash) "
+                "VALUES (?, ?, ?)",
+                (
+                    "Database Test Student",
+                    "database@example.test",
+                    "hashed-password",
+                ),
             )
             conn.commit()
             user = conn.execute(
@@ -72,12 +80,14 @@ def test_database_rejects_duplicate_user_email(app):
         conn = get_db_connection()
         try:
             conn.execute(
-                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                "INSERT INTO users (name, email, password_hash) "
+                "VALUES (?, ?, ?)",
                 ("First Student", "unique@example.test", "hash"),
             )
             with pytest.raises(sqlite3.IntegrityError):
                 conn.execute(
-                    "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                    "INSERT INTO users (name, email, password_hash) "
+                    "VALUES (?, ?, ?)",
                     ("Second Student", "unique@example.test", "hash"),
                 )
         finally:

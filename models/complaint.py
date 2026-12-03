@@ -3,8 +3,10 @@ from datetime import datetime, timezone
 
 from models.database import get_db_connection
 
+
 def generate_complaint_id():
     return "CMP-" + str(uuid.uuid4())[:8].upper()
+
 
 def save_complaint(user_id, category, description):
     complaint_id = generate_complaint_id()
@@ -17,11 +19,15 @@ def save_complaint(user_id, category, description):
         conn.execute(
             """
             INSERT INTO complaints (
-                complaint_id, user_id, category, description, status, department, created_at
+                complaint_id, user_id, category, description, status,
+                department, created_at
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            (complaint_id, user_id, category, description, status, department, created_at),
+            (
+                complaint_id, user_id, category, description,
+                status, department, created_at,
+            ),
         )
         conn.execute(
             """

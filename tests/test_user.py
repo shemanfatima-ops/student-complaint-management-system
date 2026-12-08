@@ -27,6 +27,8 @@ def test_student_profile_displays_authenticated_student(
 def test_profile_contains_correct_student_information(
     authenticated_client, student_account
 ):
-    authenticated_client.get("/profile")
+    response = authenticated_client.get("/profile")
+    assert student_account["email"].encode() in response.data
+
     with authenticated_client.session_transaction() as session:
         assert session["user_name"] == student_account["name"]

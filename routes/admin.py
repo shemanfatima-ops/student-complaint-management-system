@@ -31,7 +31,8 @@ def admin_login():
         expected_password = current_app.config["ADMIN_PASSWORD"]
         valid_lengths = len(username) <= 80 and len(password) <= 256
         valid_credentials = (
-            expected_password is not None
+            expected_username is not None
+            and expected_password is not None
             and valid_lengths
             and compare_digest(username, expected_username)
             and compare_digest(password, expected_password)

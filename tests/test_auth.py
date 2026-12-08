@@ -1,3 +1,13 @@
+import hashlib
+import re
+
+from datetime import datetime, timezone
+
+from werkzeug.security import check_password_hash
+
+from models.database import get_db_connection
+
+
 def test_valid_registration_creates_student(client, student_account, app):
     response = client.post("/register", data=student_account)
 
@@ -115,3 +125,108 @@ def test_profile_redirects_when_not_logged_in(client):
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
+
+
+def test_forgot_password_saves_hashed_token_and_prints_link(
+    client, student_account, app, capsys
+):
+    client.post("/register", data=student_account)
+
+    response = client.post(
+        "/forgot-password",
+        data={"email": student_account["email"]},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"If an account exists for that email" in response.data
+    output = capsys.readouterr().out
+    match = re.search(r"/reset-password/([A-Za-z0-9_-]+)", output)
+    assert match is not None
+    token_hash = hashlib.sha256(match.group(1).encode("utf-8")).hexdigest()
+
+    with app.app_context():
+        conn = get_db_connection()
+        try:
+            reset = conn.execute(
+                "SELECT expires_at FROM password_reset_tokens "
+                "WHERE token_hash = ?",
+                (token_hash,),
+            ).fetchone()
+        finally:
+            conn.close()
+
+    assert reset is not None
+    assert datetime.fromisoformat(reset["expires_at"]) > datetime.now(
+        timezone.utc
+    )
+
+
+def test_reset_password_updates_hash_and_token_is_single_use(
+    client, student_account, capsys
+):
+    client.post("/register", data=student_account)
+    client.post("/forgot-password", data={"email": student_account["email"]})
+    output = capsys.readouterr().out
+    token = re.search(r"/reset-password/([A-Za-z0-9_-]+)", output).group(1)
+
+    response = client.post(
+        f"/reset-password/{token}",
+        data={"password": "new-password"},
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+    with client.application.app_context():
+        conn = get_db_connection()
+        try:
+            user = conn.execute(
+                "SELECT password_hash FROM users WHERE email = ?",
+                (student_account["email"],),
+            ).fetchone()
+            token_count = conn.execute(
+                "SELECT COUNT(*) FROM password_reset_tokens"
+            ).fetchone()[0]
+        finally:
+            conn.close()
+    assert check_password_hash(user["password_hash"], "new-password")
+    assert token_count == 0
+
+    reused = client.post(
+        f"/reset-password/{token}",
+        data={"password": "another-password"},
+        follow_redirects=True,
+    )
+    assert b"This password reset link is invalid or has expired." in reused.data
+
+
+def test_expired_password_reset_token_is_rejected(
+    client, student_account, app, capsys
+):
+    client.post("/register", data=student_account)
+    client.post("/forgot-password", data={"email": student_account["email"]})
+    token = re.search(
+        r"/reset-password/([A-Za-z0-9_-]+)",
+        capsys.readouterr().out,
+    ).group(1)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+    with app.app_context():
+        conn = get_db_connection()
+        try:
+            conn.execute(
+                "UPDATE password_reset_tokens SET expires_at = ? "
+                "WHERE token_hash = ?",
+                ("2000-01-01T00:00:00+00:00", token_hash),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    response = client.post(
+        f"/reset-password/{token}",
+        data={"password": "new-password"},
+        follow_redirects=True,
+    )
+
+    assert b"This password reset link is invalid or has expired." in response.data

@@ -18,7 +18,7 @@ app = Flask(__name__)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
     DATABASE=os.environ.get("DATABASE", str(BASE_DIR / "complaints.db")),
-    ADMIN_USERNAME=os.environ.get("ADMIN_USERNAME", "admin"),
+    ADMIN_USERNAME=os.environ.get("ADMIN_USERNAME"),
     ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD"),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -39,6 +39,8 @@ app.register_blueprint(tracking_bp)
 app.register_blueprint(feedback_bp)
 app.register_blueprint(reports_bp)
 
+init_db()
+
 
 @app.route("/")
 def home():
@@ -46,5 +48,4 @@ def home():
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0", port=5000, debug=False)

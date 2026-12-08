@@ -1,8 +1,17 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from models.complaint import save_complaint
 
 CATEGORIES = {"Academics", "Fees", "Facilities", "Harassment", "IT"}
 complaints_bp = Blueprint("complaints", __name__)
+
 
 @complaints_bp.route('/submit-complaint', methods=['GET', 'POST'])
 def submit_complaint():
@@ -27,6 +36,9 @@ def submit_complaint():
         complaint_id = save_complaint(user_id, category, description)
 
         flash("Your complaint was submitted successfully.", "success")
-        return render_template("submission_success.html", complaint_id=complaint_id)
+        return render_template(
+            "submission_success.html",
+            complaint_id=complaint_id,
+        )
 
-    return render_template('submit_complaint.html')
+    return render_template("submit_complaint.html")

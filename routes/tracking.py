@@ -3,6 +3,7 @@ from flask import (
     request, abort, redirect, url_for
 )
 from models.database import get_db_connection
+from models.feedback import get_feedback_by_complaint
 
 tracking_bp = Blueprint("tracking", __name__)
 
@@ -23,9 +24,12 @@ def my_complaints():
         if q:
             rows = conn.execute(
                 """
-                SELECT * FROM complaints
-                WHERE user_id = ? AND complaint_id LIKE ?
-                ORDER BY created_at DESC
+                SELECT complaints.*, feedback.rating AS feedback_rating
+                FROM complaints
+                LEFT JOIN feedback
+                    ON feedback.complaint_id = complaints.complaint_id
+                WHERE complaints.user_id = ? AND complaints.complaint_id LIKE ?
+                ORDER BY complaints.created_at DESC
                 """,
                 (uid, "%" + q + "%")
             ).fetchall()
@@ -33,9 +37,12 @@ def my_complaints():
         else:
             rows = conn.execute(
                 """
-                SELECT * FROM complaints
-                WHERE user_id = ?
-                ORDER BY created_at DESC
+                SELECT complaints.*, feedback.rating AS feedback_rating
+                FROM complaints
+                LEFT JOIN feedback
+                    ON feedback.complaint_id = complaints.complaint_id
+                WHERE complaints.user_id = ?
+                ORDER BY complaints.created_at DESC
                 """,
                 (uid,)
             ).fetchall()
@@ -80,6 +87,7 @@ def complaint_details(complaint_id):
             """,
             (complaint_id,)
         ).fetchall()
+        feedback = get_feedback_by_complaint(complaint_id)
 
     finally:
         conn.close()
@@ -87,5 +95,6 @@ def complaint_details(complaint_id):
     return render_template(
         "complaint_details.html",
         c=c,
-        history=history
+        history=history,
+        feedback=feedback,
     )

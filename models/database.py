@@ -48,11 +48,13 @@ def init_db():
             """
         )
         complaint_columns = {
-            row["name"] for row in conn.execute("PRAGMA table_info(complaints)")
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(complaints)")
         }
         if "admin_response" not in complaint_columns:
             conn.execute(
-                "ALTER TABLE complaints ADD COLUMN admin_response TEXT NOT NULL DEFAULT ''"
+                "ALTER TABLE complaints ADD COLUMN "
+                "admin_response TEXT NOT NULL DEFAULT ''"
             )
         conn.commit()
     finally:

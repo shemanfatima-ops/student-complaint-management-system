@@ -9,43 +9,50 @@ reports_bp = Blueprint("reports", __name__)
 @reports_bp.route("/admin/reports")
 def admin_reports():
 
-    if not session.get("is_admin"):
+    is_admin = bool(session.get("is_admin"))
+    user_id = session.get("user_id")
+    if not is_admin and not user_id:
         return redirect(url_for("admin.admin_login"))
 
     conn = get_db_connection()
 
     try:
+        if is_admin:
+            scope_clause = ""
+            parameters = ()
+        else:
+            scope_clause = " WHERE user_id = ?"
+            parameters = (user_id,)
+
         total = conn.execute(
-            "SELECT COUNT(*) FROM complaints"
+            f"SELECT COUNT(*) FROM complaints{scope_clause}",
+            parameters,
         ).fetchone()[0]
 
-        pending = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'Pending'"
-        ).fetchone()[0]
-
-        in_progress = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'In Progress'"
-        ).fetchone()[0]
-
-        resolved = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'Resolved'"
-        ).fetchone()[0]
-
-        rejected = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'Rejected'"
-        ).fetchone()[0]
+        counts = {
+            row["status"]: row["count"]
+            for row in conn.execute(
+                f"""
+                SELECT status, COUNT(*) AS count
+                FROM complaints{scope_clause}
+                GROUP BY status
+                """,
+                parameters,
+            ).fetchall()
+        }
 
     finally:
         conn.close()
 
-    feedback = get_all_feedback()
+    feedback = get_all_feedback() if is_admin else []
 
     return render_template(
         "reports.html",
         total=total,
-        pending=pending,
-        in_progress=in_progress,
-        resolved=resolved,
-        rejected=rejected,
-        feedback=feedback
+        pending=counts.get("Pending", 0),
+        in_progress=counts.get("In Progress", 0),
+        resolved=counts.get("Resolved", 0),
+        rejected=counts.get("Rejected", 0),
+        feedback=feedback,
+        is_admin=is_admin,
     )

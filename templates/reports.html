@@ -2,9 +2,9 @@
 {% block title %}Reports | Student Support{% endblock %}
 {% block content %}
 <section class="page-heading">
-    <span class="eyebrow">ADMINISTRATION</span>
-    <h1>Reports &amp; feedback</h1>
-    <p>A quick overview of complaint outcomes and student feedback.</p>
+    <span class="eyebrow">{{ "ADMINISTRATION" if is_admin else "YOUR ACCOUNT" }}</span>
+    <h1>{{ "Reports &amp; feedback" if is_admin else "My complaint report" }}</h1>
+    <p>{{ "A quick overview of complaint outcomes and student feedback." if is_admin else "A summary of your complaint statuses." }}</p>
 </section>
 <section class="stats-grid">
     <article class="stat-card stat-total"><span>Total complaints</span><strong>{{ total }}</strong></article>
@@ -13,6 +13,7 @@
     <article class="stat-card"><span>Resolved</span><strong>{{ resolved }}</strong></article>
     <article class="stat-card"><span>Rejected</span><strong>{{ rejected }}</strong></article>
 </section>
+{% if is_admin %}
 <section class="card table-card">
     <div class="section-title"><div><span class="eyebrow">STUDENT VOICES</span><h2>Feedback received</h2></div></div>
     <div class="table-scroll">
@@ -28,4 +29,5 @@
         </table>
     </div>
 </section>
+{% endif %}
 {% endblock %}

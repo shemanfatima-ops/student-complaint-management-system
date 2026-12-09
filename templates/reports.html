@@ -1,214 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Reports</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f6fb;
-            color: #263449;
-            padding: 35px 20px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        h1 {
-            color: #183b66;
-            font-size: 28px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: #263e5c;
-            font-size: 21px;
-            margin-bottom: 18px;
-        }
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-            margin-bottom: 35px;
-        }
-
-        .card {
-            background: white;
-            padding: 23px 18px;
-            border-radius: 12px;
-            border: 1px solid #e5eaf1;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-        }
-
-        .card p {
-            color: #65758b;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-
-        .card h3 {
-            font-size: 30px;
-            color: #183b66;
-        }
-
-        .feedback-section {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid #e5eaf1;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        th {
-            background: #edf3fa;
-            color: #24466e;
-            text-align: left;
-            padding: 15px 12px;
-            font-size: 14px;
-        }
-
-        td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #edf0f5;
-            color: #4b5b70;
-            font-size: 14px;
-        }
-
-        tr:hover td {
-            background: #f8faff;
-        }
-
-        .rating {
-            color: #d28b19;
-            font-weight: bold;
-        }
-
-        .empty {
-            color: #718096;
-            padding: 20px 0;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 12px 20px;
-            background: #24558a;
-            color: white;
-            text-decoration: none;
-            border-radius: 7px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .back-link:hover {
-            background: #183b66;
-        }
-
-        @media (max-width: 750px) {
-            .summary {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            h1 {
-                font-size: 23px;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .summary {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <h1>Student Complaint Management Reports</h1>
-
-    <h2>Complaint Summary</h2>
-
-    <div class="summary">
-
-        <div class="card">
-            <p>Total Complaints</p>
-            <h3>{{ total }}</h3>
-        </div>
-
-        <div class="card">
-            <p>Pending Complaints</p>
-            <h3>{{ pending }}</h3>
-        </div>
-
-        <div class="card">
-            <p>Resolved Complaints</p>
-            <h3>{{ resolved }}</h3>
-        </div>
-
-        <div class="card">
-            <p>Rejected Complaints</p>
-            <h3>{{ rejected }}</h3>
-        </div>
-
-    </div>
-
-    <div class="feedback-section">
-
-        <h2>Student Feedback</h2>
-
-        {% if feedback %}
-            <table>
-
-                <tr>
-                    <th>Student</th>
-                    <th>Complaint ID</th>
-                    <th>Rating</th>
-                    <th>Comment</th>
-                    <th>Date</th>
-                </tr>
-
+{% extends "base.html" %}
+{% block title %}Reports | Student Support{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">{{ "ADMINISTRATION" if is_admin else "YOUR ACCOUNT" }}</span>
+    <h1>{{ "Reports &amp; feedback" if is_admin else "My complaint report" }}</h1>
+    <p>{{ "A quick overview of complaint outcomes and student feedback." if is_admin else "A summary of your complaint statuses." }}</p>
+</section>
+<section class="stats-grid">
+    <article class="stat-card stat-total"><span>Total complaints</span><strong>{{ total }}</strong></article>
+    <article class="stat-card"><span>Pending</span><strong>{{ pending }}</strong></article>
+    <article class="stat-card"><span>In progress</span><strong>{{ in_progress }}</strong></article>
+    <article class="stat-card"><span>Resolved</span><strong>{{ resolved }}</strong></article>
+    <article class="stat-card"><span>Rejected</span><strong>{{ rejected }}</strong></article>
+</section>
+{% if is_admin %}
+<section class="card table-card">
+    <div class="section-title"><div><span class="eyebrow">STUDENT VOICES</span><h2>Feedback received</h2></div></div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Student</th><th>Complaint ID</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody>
                 {% for item in feedback %}
-                <tr>
-                    <td>{{ item.student_name }}</td>
-                    <td>{{ item.complaint_id }}</td>
-                    <td class="rating">{{ item.rating }}/5</td>
-                    <td>{{ item.comment }}</td>
-                    <td>{{ item.created_at }}</td>
-                </tr>
+                <tr><td>{{ item.student_name }}</td><td class="mono">{{ item.complaint_id }}</td><td>{{ item.rating }}/5</td><td>{{ item.comment or "—" }}</td><td>{{ item.created_at }}</td></tr>
+                {% else %}
+                <tr><td class="empty-state" colspan="5">No feedback has been submitted yet.</td></tr>
                 {% endfor %}
-
-            </table>
-        {% else %}
-            <p class="empty">No feedback submitted yet.</p>
-        {% endif %}
-
+            </tbody>
+        </table>
     </div>
-
-    <a class="back-link" href="{{ url_for('admin.dashboard') }}">
-        Back to Admin Dashboard
-    </a>
-
-</div>
-
-</body>
-</html>
+</section>
+{% endif %}
+{% endblock %}

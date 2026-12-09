@@ -1,40 +1,44 @@
 {% extends "base.html" %}
+{% block title %}My complaints | Student Support{% endblock %}
 {% block content %}
-<h1>My Complaints</h1>
-
-<form method="get">
-  <input type="text" name="q" value="{{ q }}" placeholder="Search by Complaint ID">
-  <button type="submit">Search</button>
-</form>
-<br>
-
-<table border="1" cellpadding="8">
-  <tr>
-    <th>Complaint ID</th>
-    <th>Category</th>
-    <th>Status</th>
-    <th>Department</th>
-    <th>Action</th>
-  </tr>
-  {% for c in complaints %}
-  <tr>
-    <td>{{ c.complaint_id }}</td>
-    <td>{{ c.category }}</td>
-    <td>{{ c.status }}</td>
-    <td>{{ c.department }}</td>
-    <td>
-    <a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View</a>
-
-    {% if c.status == 'Resolved' %}
-        |
-        <a href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">
-            Give Feedback
-        </a>
-    {% endif %}
-</td>
-  </tr>
-  {% else %}
-  <tr><td colspan="5">No complaints found.</td></tr>
-  {% endfor %}
-</table>
+<section class="page-heading page-heading-row">
+    <div><span class="eyebrow">YOUR SUPPORT HISTORY</span><h1>My complaints</h1><p>Follow the status and response for each concern you’ve submitted.</p></div>
+    <a class="button button-primary" href="{{ url_for('complaints.submit_complaint') }}">+ New complaint</a>
+</section>
+<section class="card table-card">
+    <form class="search-form" method="get" role="search">
+        <label class="sr-only" for="complaint-search">Search by complaint ID</label>
+        <input id="complaint-search" name="q" value="{{ q }}" placeholder="Search by complaint ID">
+        <button class="button button-secondary" type="submit">Search</button>
+        {% if q %}<a class="text-link" href="{{ url_for('tracking.my_complaints') }}">Clear</a>{% endif %}
+    </form>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Complaint ID</th><th>Category</th><th>Status</th><th>Department</th><th>Submitted</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td class="mono">{{ c.complaint_id }}</td>
+                    <td>{{ c.category }}</td>
+                    <td><span class="status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+                    <td>{{ c.department }}</td>
+                    <td>{{ c.created_at[:10] if c.created_at else "—" }}</td>
+                    <td class="table-action">
+                        <a href="{{ url_for('tracking.complaint_details', complaint_id=c.complaint_id) }}">View details</a>
+                        {% if c.status == 'Resolved' %}
+                            {% if c.feedback_rating is not none %}
+                                <span class="status-badge status-resolved">Feedback submitted · {{ c.feedback_rating }}/5</span>
+                            {% else %}
+                                <a href="{{ url_for('feedback.submit_feedback', complaint_id=c.complaint_id) }}">Give feedback</a>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td class="empty-state" colspan="6">{% if q %}No complaints match that ID.{% else %}You haven’t submitted any complaints yet.{% endif %}<a href="{{ url_for('complaints.submit_complaint') }}">Submit your first complaint</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 {% endblock %}

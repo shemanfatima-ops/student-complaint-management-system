@@ -1,25 +1,27 @@
 {% extends "base.html" %}
-
-{% block title %}Student Login{% endblock %}
-
+{% block title %}Student login | Student Support{% endblock %}
 {% block content %}
-    <h2>Student Login</h2>
-
-    <form method="POST" action="{{ url_for('auth.login') }}">
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" required>
-
-        <br><br>
-
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" required>
-
-        <br><br>
-
-        <button type="submit">Login</button>
-    </form>
-
-    <p>Don't have an account?
-        <a href="{{ url_for('auth.register') }}">Register here</a>
-    </p>
+<section class="auth-layout">
+    <div class="auth-intro">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Your voice matters.</h1>
+        <p>Sign in to submit a concern, follow its progress, and hear back from your campus team.</p>
+    </div>
+    <div class="card form-card">
+        <div class="card-heading">
+            <span class="eyebrow">STUDENT PORTAL</span>
+            <h2>Sign in</h2>
+            <p>Use the email address linked to your account.</p>
+        </div>
+        <form method="post" action="{{ url_for('auth.login') }}">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button class="button button-primary button-block" type="submit">Sign in</button>
+        </form>
+        <p class="form-footnote"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
+        <p class="form-footnote">New to the portal? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+</section>
 {% endblock %}

@@ -4,46 +4,197 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Submit Feedback</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5fb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .feedback-card {
+            width: 100%;
+            max-width: 550px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .icon {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #243b63;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .complaint {
+            background: #eef4ff;
+            padding: 15px;
+            border-radius: 10px;
+            color: #31558a;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            color: #334155;
+            font-weight: bold;
+            margin: 18px 0 9px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5deeb;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: #fff;
+        }
+
+        select:focus, textarea:focus {
+            border-color: #4779c5;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 23px;
+            background: #315eaa;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #244982;
+        }
+
+        .success {
+            background: #e9f7ef;
+            color: #267447;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #315eaa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .feedback-card {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Submit Your Feedback</h1>
+    <div class="feedback-card">
 
-    <p>Complaint ID: {{ complaint_id }}</p>
+        <div class="icon">💬</div>
 
-    {% if existing_feedback %}
-        <p>You have already submitted feedback for this complaint.</p>
-    {% else %}
-        <form method="POST">
+        <h1>Submit Your Feedback</h1>
 
-            <label for="rating">Rating (1 to 5):</label>
-            <select name="rating" id="rating" required>
-                <option value="">Select Rating</option>
-                <option value="1">1 - Poor</option>
-                <option value="2">2 - Fair</option>
-                <option value="3">3 - Good</option>
-                <option value="4">4 - Very Good</option>
-                <option value="5">5 - Excellent</option>
-            </select>
+        <p class="subtitle">
+            Your feedback helps us improve our complaint management services.
+        </p>
 
-            <br><br>
+        <div class="complaint">
+            <strong>Complaint ID:</strong> {{ complaint_id }}
+        </div>
 
-            <label for="comment">Your Comments:</label>
-            <textarea name="comment" id="comment" rows="5"
-                placeholder="Write your feedback here..."></textarea>
+        {% if existing_feedback %}
 
-            <br><br>
+            <div class="success">
+                <strong>✓ Feedback Already Submitted!</strong>
+                <p>You have already submitted feedback for this complaint.</p>
+                <p>Thank you for sharing your opinion.</p>
+            </div>
 
-            <button type="submit">Submit Feedback</button>
+        {% else %}
 
-        </form>
-    {% endif %}
+            <form method="POST">
 
-    <br>
+                <label for="rating">How would you rate our service?</label>
 
-    <a href="{{ url_for('tracking.my_complaints') }}">
-        Back to My Complaints
-    </a>
+                <select name="rating" id="rating" required>
+                    <option value="">Select Rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                </select>
+
+                <label for="comment">Your Comments</label>
+
+                <textarea
+                    name="comment"
+                    id="comment"
+                    rows="5"
+                    placeholder="Write your feedback here..."></textarea>
+
+                <button type="submit">Submit Feedback</button>
+
+            </form>
+
+        {% endif %}
+
+        <a class="back" href="{{ url_for('tracking.my_complaints') }}">
+            ← Back to My Complaints
+        </a>
+
+    </div>
 
 </body>
 </html>

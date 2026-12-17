@@ -10,7 +10,7 @@
     <section class="card detail-card">
         <div class="detail-title"><div><span class="eyebrow">YOUR SUBMISSION</span><h2>{{ c.category }}</h2></div><span class="status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></div>
         <dl class="detail-list">
-            <div><dt>Submitted</dt><dd>{{ c.created_at or "Not available" }}</dd></div>
+            <div><dt>Submitted</dt><dd>{% if c.created_at %}{% if c.created_at is string %}{{ c.created_at[:19].replace('T', ' ') }}{% else %}{{ c.created_at.strftime('%Y-%m-%d %H:%M:%S') }}{% endif %}{% else %}Not available{% endif %}</dd></div>
             <div><dt>Assigned department</dt><dd>{{ c.department }}</dd></div>
             <div><dt>Description</dt><dd class="preserve-lines">{{ c.description }}</dd></div>
             <div><dt>Administrator response</dt><dd class="preserve-lines">{{ c.admin_response or "No response yet." }}</dd></div>
